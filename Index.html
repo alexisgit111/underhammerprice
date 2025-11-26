@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoldenGuess - Win with Harcourts | GoldenLinks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
+                    colors: {
+                        'harcourts-cyan': '#00AEEF', // Harcourts 标志性青色
+                        'harcourts-navy': '#001F3F', // 深海军蓝
+                        'harcourts-dark': '#0B1120',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Harcourts "Dark Mode" Theme */
+        body {
+            /* 深邃海军蓝渐变 */
+            background: linear-gradient(135deg, #020c1b 0%, #001F3F 100%);
+            background-attachment: fixed;
+            color: white;
+        }
+        /* Glassmorphism Effect - Blue Tint */
+        .glass-card {
+            background: rgba(0, 31, 63, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 174, 239, 0.2); /* 青色描边 */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+        /* Harcourts Cyan Gradient Button */
+        .btn-gradient {
+            background: linear-gradient(90deg, #00AEEF 0%, #0077c8 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 174, 239, 0.6); /* 青色发光 */
+        }
+        /* Text Glow */
+        .text-glow {
+            text-shadow: 0 0 15px rgba(0, 174, 239, 0.8);
+        }
+        /* Marquee Animation */
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .animate-marquee {
+            animation: marquee 30s linear infinite;
+        }
+        /* Gradient mask for marquee edges */
+        .mask-gradient {
+            -webkit-mask-image: linear-gradient(to right, transparent, white 5%, white 95%, transparent);
+            mask-image: linear-gradient(to right, transparent, white 5%, white 95%, transparent);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <nav class="glass-card sticky top-0 z-50 border-b border-harcourts-cyan/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center gap-4">
+                    <div class="flex flex-col items-start leading-none">
+                        <span class="text-white font-bold text-xl tracking-wide">Harcourts</span>
+                        <span class="text-[10px] text-harcourts-cyan uppercase tracking-[0.2em]">Golden Links</span>
+                    </div>
+                    <div class="h-8 w-px bg-white/20"></div> <span class="text-sm font-light text-gray-300 hidden sm:block">Auction Prediction Game</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-harcourts-cyan font-bold transition">Live Auctions</a>
+                    <a href="results.html" class="text-gray-300 hover:text-harcourts-cyan transition font-medium">Results</a>
+                    <a href="rules.html" class="text-gray-300 hover:text-harcourts-cyan transition font-medium">Rules</a>
+                    <button onclick="openModal()" class="border border-harcourts-cyan text-harcourts-cyan px-6 py-2 rounded-md font-bold hover:bg-harcourts-cyan hover:text-white transition uppercase text-sm tracking-wide">
+                        Sign In
+                    </button>
+                </div>
+
+                <div class="md:hidden flex items-center">
+                    <button class="text-white hover:text-harcourts-cyan">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="relative pt-12 pb-16 lg:pt-20 lg:pb-24 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            
+            <div class="text-center mb-10">
+                <span class="inline-flex items-center gap-2 py-1 px-4 rounded-full bg-harcourts-cyan/10 text-harcourts-cyan text-sm font-bold mb-5 border border-harcourts-cyan/30">
+                    <span class="w-2 h-2 bg-harcourts-cyan rounded-full animate-pulse"></span>
+                    Harcourts Featured Auction Event
+                </span>
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4 leading-tight">
+                    Predict the <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-blue-600 text-glow">Hammer Price</span>
+                </h1>
+                <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-400">
+                    Join the exclusive Harcourts property game. Guess the exact sale price of our featured listings and <span class="text-white font-semibold">win the cash jackpot.</span>
+                </p>
+            </div>
+
+            <div class="glass-card rounded-[2rem] p-1 md:p-2 shadow-2xl shadow-cyan-900/20 transform hover:scale-[1.005] transition duration-500">
+                <div class="bg-gray-900/90 rounded-[1.8rem] overflow-hidden md:flex relative">
+                    
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-harcourts-cyan opacity-10 blur-[80px] pointer-events-none"></div>
+
+                    <a href="property_detail.html" class="md:w-5/12 relative min-h-[350px] group overflow-hidden block">
+                        <img src="https://images.unsplash.com/photo-1613545325278-f24b0cae1224?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-transparent to-transparent"></div>
+                        
+                        <div class="absolute bottom-6 left-6 right-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-harcourts-cyan text-white text-xs font-bold px-3 py-1 uppercase tracking-wider">Auction Live</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white leading-tight mb-1">123 Queen Street Penthouse</h3>
+                            <p class="text-sm text-gray-300 mb-4">Auckland Central • 3 Bed • 2 Bath</p>
+                            
+                            <div class="flex gap-2 text-center">
+                                <div class="bg-black/40 backdrop-blur rounded border border-white/10 p-2 flex-1">
+                                    <span class="block text-xl font-bold text-harcourts-cyan">02</span>
+                                    <span class="text-[10px] text-gray-400 uppercase">Days</span>
+                                </div>
+                                <div class="bg-black/40 backdrop-blur rounded border border-white/10 p-2 flex-1">
+                                    <span class="block text-xl font-bold text-harcourts-cyan">14</span>
+                                    <span class="text-[10px] text-gray-400 uppercase">Hrs</span>
+                                </div>
+                                <div class="bg-black/40 backdrop-blur rounded border border-white/10 p-2 flex-1">
+                                    <span class="block text-xl font-bold text-harcourts-cyan">35</span>
+                                    <span class="text-[10px] text-gray-400 uppercase">Mins</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <div class="md:w-7/12 p-6 md:p-10 flex flex-col justify-center">
+                        
+                        <div class="flex justify-between items-end mb-8 border-b border-white/10 pb-6">
+                            <div>
+                                <p class="text-gray-400 text-xs uppercase tracking-wide font-semibold">Jackpot Prize</p>
+                                <p class="text-4xl font-extrabold text-white">NZD <span class="text-harcourts-cyan">$2,000</span></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-400 text-xs uppercase tracking-wide font-semibold">Participants</p>
+                                <p class="text-xl font-bold text-white">1,420</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-gray-300 text-sm font-medium">Bidding/Guess Trend</label>
+                                <span class="text-harcourts-cyan text-xs font-bold">Range: $1.4M - $1.7M</span>
+                            </div>
+                            <p class="text-gray-500 text-xs">Based on Harcourts Estimated Price Guide</p>
+                        </div>
+                        
+                        <div class="mb-6 h-24 w-full bg-black/30 rounded-lg p-1 border border-white/5 relative overflow-hidden">
+                            <canvas id="miniChart"></canvas>
+                        </div>
+
+                        <form onsubmit="submitGuess(event)" class="relative z-10">
+                            <label class="block text-gray-300 text-sm mb-2 font-medium">Your Estimate (NZD)</label>
+                            <div class="flex flex-col md:flex-row gap-3">
+                                <div class="relative flex-grow">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <span class="text-gray-500 text-lg font-bold">$</span>
+                                    </div>
+                                    <input type="number" placeholder="e.g. 1,520,000" class="w-full bg-gray-800 text-white pl-10 pr-4 py-4 rounded-md border border-gray-600 focus:border-harcourts-cyan focus:ring-1 focus:ring-harcourts-cyan outline-none transition text-lg font-bold placeholder-gray-600 shadow-inner">
+                                </div>
+                                <button type="submit" class="btn-gradient text-white font-bold py-4 px-8 rounded-md shadow-lg whitespace-nowrap uppercase tracking-wider">
+                                    Submit Guess
+                                </button>
+                            </div>
+                            <div class="mt-4 flex items-center gap-2 text-xs text-gray-400">
+                                <svg class="w-4 h-4 text-harcourts-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>Verified ID Required</span>
+                                <span class="mx-1">•</span>
+                                <span>One guess per property</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-harcourts-cyan/10 border-y border-harcourts-cyan/20 py-3 overflow-hidden backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 flex items-center gap-6">
+            <div class="flex items-center gap-2 text-harcourts-cyan font-bold whitespace-nowrap text-sm">
+                <span class="w-2 h-2 bg-harcourts-cyan rounded-full animate-ping"></span>
+                LIVE UPDATES:
+            </div>
+            <div class="flex-1 overflow-hidden relative h-6 mask-gradient">
+                <div class="absolute w-full animate-marquee whitespace-nowrap text-sm text-gray-300 flex gap-12 items-center h-full">
+                    <span>🎉 <strong>Jason W.</strong> predicted $1.2M on Queen St.</span>
+                    <span>📈 <strong>New Listing:</strong> 45 Remuera Road is now open for guesses.</span>
+                    <span>🏆 <strong>Mike T.</strong> won $500 in the last auction round.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="flex justify-between items-end mb-8 border-b border-white/10 pb-4">
+            <div>
+                <h2 class="text-2xl font-bold text-white">More Live Auctions</h2>
+                <p class="text-gray-400 mt-1">Place your guess on these active listings now.</p>
+            </div>
+            <a href="#" class="text-harcourts-cyan hover:text-white transition text-sm font-semibold">View All Live ></a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <div class="glass-card rounded-xl overflow-hidden hover:shadow-cyan-500/30 transition duration-300 group cursor-pointer">
+                <a href="property_detail.html" class="block">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=60" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute top-0 left-0 bg-red-600 text-white text-[10px] font-bold px-3 py-1 uppercase">
+                            LIVE
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold text-lg text-white mb-1">45 Remuera Road</h4>
+                        <p class="text-xs text-gray-400 mb-4">Closes in: 4d 8h 30m</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <p class="text-gray-400 text-xs uppercase">Prize Pool</p>
+                            <p class="text-xl font-extrabold text-harcourts-cyan">NZD $1,000</p>
+                        </div>
+                        <button onclick="window.location.href='property_detail.html'; return false;" class="w-full py-2 rounded btn-gradient text-white hover:opacity-90 transition text-sm uppercase tracking-wide font-bold">
+                            Submit Guess
+                        </button>
+                    </div>
+                </a>
+            </div>
+
+            <div class="glass-card rounded-xl overflow-hidden hover:shadow-cyan-500/30 transition duration-300 group cursor-pointer">
+                 <a href="property_detail.html" class="block">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b91d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=60" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute top-0 left-0 bg-harcourts-cyan text-white text-[10px] font-bold px-3 py-1 uppercase">
+                            LIVE
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h4 class="font-bold text-lg text-white mb-1">88 Ponsonby Road</h4>
+                        <p class="text-xs text-gray-400 mb-4">Closes in: 6d 1h 15m</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <p class="text-gray-400 text-xs uppercase">Prize Pool</p>
+                            <p class="text-xl font-extrabold text-harcourts-cyan">NZD $500</p>
+                        </div>
+                        <button onclick="window.location.href='property_detail.html'; return false;" class="w-full py-2 rounded btn-gradient text-white hover:opacity-90 transition text-sm uppercase tracking-wide font-bold">
+                            Submit Guess
+                        </button>
+                    </div>
+                </a>
+            </div>
+
+            <div class="glass-card p-6 rounded-xl flex flex-col justify-center items-center text-center border-dashed border-2 border-gray-700/50 hover:border-harcourts-cyan/50 transition duration-300">
+                <svg class="w-10 h-10 text-harcourts-cyan mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <h4 class="text-lg font-bold mb-1">New Listings Soon</h4>
+                <p class="text-sm text-gray-500">More exciting auctions coming next week.</p>
+                <a href="#" class="mt-4 text-harcourts-cyan font-semibold text-sm hover:text-white transition">View All Listings ></a>
+            </div>
+
+        </div>
+    </div>
+
+
+    <footer class="bg-gray-900 border-t border-white/10 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-sm text-gray-500 mb-4 md:mb-0">
+                    <span class="font-bold text-white">Harcourts GoldenLinks</span> &copy; 2023. 
+                    <span class="block text-xs mt-1 text-gray-600">Licensed Agent REAA 2008</span>
+                </div>
+                <div class="flex gap-6 text-sm text-gray-400">
+                    <a href="#" class="hover:text-white">Privacy Policy</a>
+                    <a href="#" class="hover:text-white">Terms</a>
+                    <a href="#" class="hover:text-white">Contact</a>
+                </div>
+            </div>
+            <div class="mt-8 text-[10px] text-gray-600 text-center max-w-3xl mx-auto leading-relaxed">
+                Disclaimer: "GoldenGuess" is a promotional competition run by GoldenLinks (Harcourts Branch). 
+                The prize pool is provided for marketing purposes. Entry is free. 
+                Participants must be New Zealand residents aged 18+. 
+                This promotion is not considered gambling under the Gambling Act 2003 as no consideration is paid to enter.
+            </div>
+        </div>
+    </footer>
+
+    <div id="authModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm hidden items-center justify-center z-[100]">
+        <div class="glass-card bg-gray-900 p-8 rounded-xl max-w-md w-full border border-harcourts-cyan/30 shadow-2xl relative mx-4">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white">✕</button>
+            
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-white">Identity Verification</h3>
+                <p class="text-xs text-gray-400 mt-2 uppercase tracking-wide">Harcourts Compliance Check</p>
+            </div>
+            
+            <form class="space-y-4">
+                <div>
+                    <label class="text-xs text-gray-500 uppercase font-semibold">Legal Name</label>
+                    <input type="text" class="w-full bg-black/40 border border-gray-600 rounded p-3 text-white focus:border-harcourts-cyan focus:ring-0 outline-none placeholder-gray-600">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-500 uppercase font-semibold">NZ Mobile</label>
+                    <div class="flex">
+                        <span class="inline-flex items-center px-3 rounded-l border border-r-0 border-gray-600 bg-gray-800 text-gray-400 text-sm font-bold">+64</span>
+                        <input type="tel" class="w-full bg-black/40 border border-gray-600 rounded-r p-3 text-white focus:border-harcourts-cyan focus:ring-0 outline-none placeholder-gray-600" placeholder="21 123 4567">
+                    </div>
+                </div>
+                
+                <button type="button" onclick="handleLogin()" class="w-full btn-gradient text-white font-bold py-3 rounded shadow-lg mt-4 uppercase text-sm tracking-wide">
+                    Verify Identity
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Harcourts Cyan Chart Logic
+        const ctx = document.getElementById('miniChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 60);
+        gradient.addColorStop(0, 'rgba(0, 174, 239, 0.5)'); // Cyan Top
+        gradient.addColorStop(1, 'rgba(0, 174, 239, 0)');   // Transparent Bottom
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                // X 轴标签（价格区间）
+                labels: ['1.2M', '1.3M', '1.4M', '1.5M', '1.6M', '1.7M', '1.8M'],
+                datasets: [{
+                    data: [5, 12, 19, 35, 25, 10, 5], 
+                    borderColor: '#00AEEF', // Harcourts Cyan
+                    backgroundColor: gradient,
+                    borderWidth: 2,
+                    tension: 0.3,
+                    pointRadius: 0,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { 
+                    x: { 
+                        display: true, // **显示 X 轴**，让用户看到价格刻度
+                        grid: { 
+                            display: false, 
+                            drawBorder: false 
+                        },
+                        ticks: { 
+                            color: 'gray', 
+                            font: { size: 10 } 
+                        }
+                    }, 
+                    y: { 
+                        display: false // 隐藏 Y 轴 
+                    } 
+                },
+                layout: { padding: { top: 10, bottom: 0, left: 0, right: 0 } }
+            }
+        });
+
+        // Modal Logic
+        function openModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+            document.getElementById('authModal').classList.add('flex');
+        }
+        function closeModal() {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('authModal').classList.remove('flex');
+        }
+        function submitGuess(e) {
+            e.preventDefault();
+            openModal();
+        }
+        function handleLogin() {
+           closeModal(); 
+           window.location.href = 'dashboard.html';
+        }
+
+    </script>
+</body>
+</html>
